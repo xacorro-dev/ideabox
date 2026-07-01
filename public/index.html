@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IdeaBox - Mi Primer Despliegue</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f0f2f5; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+    .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+    h1 { color: #333; margin-top: 0; text-align: center; }
+    form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    textarea { width: 100%; height: 80px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; resize: none; box-sizing: border-box; }
+    button { background: #0070f3; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    button:hover { background: #0051cb; }
+    .idea-card { background: #f9f9f9; padding: 15px; border-left: 5px solid #0070f3; margin-bottom: 10px; border-radius: 0 6px 6px 0; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>💡 IdeaBox</h1>
+    
+    <!-- Formulario que envía datos al BackEnd -->
+    <form action="/api/ideas" method="POST">
+      <textarea name="text" placeholder="Escribe aquí tu próxima gran idea o prompt..." required></textarea>
+      <button type="submit">Guardar Idea</button>
+    </form>
+
+    <h2>Ideas Guardadas</h2>
+    <div id="ideas-list">Cargando ideas...</div>
+  </div>
+
+  <script>
+    // Petición automática para cargar las ideas desde el BackEnd al abrir la página
+    async function loadIdeas() {
+      const response = await fetch('/api/ideas');
+      const ideas = await response.json();
+      const listContainer = document.getElementById('ideas-list');
+      
+      if(ideas.length === 0) {
+        listContainer.innerHTML = '<p style="color: #666;">No hay ideas guardadas aún.</p>';
+        return;
+      }
+
+      listContainer.innerHTML = ideas.map(idea => `
+        <div class="idea-card">
+          <p style="margin: 0 0 5px 0;">${idea.text}</p>
+          <small style="color: #888;">${new Date(idea.createdAt).toLocaleString()}</small>
+        </div>
+      `).join('');
+    }
+
+    loadIdeas();
+  </script>
+</body>
+</html>
